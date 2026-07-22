@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>USMAN DEVELOPER · Termux Setup</title>
+    <style>
+        /* ----- RESET & BASE ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0d0d1a;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* ----- MAIN CONTAINER (simple glass) ----- */
+        .command-container {
+            max-width: 960px;
+            width: 100%;
+            background: rgba(16, 16, 30, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 1.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            padding: 2rem 1.8rem 1.8rem;
+            animation: fadeUp 0.5s ease-out;
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ----- BRAND HEADER ----- */
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.8rem 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .brand h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+        }
+
+        .brand h1 small {
+            font-weight: 300;
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-left: 0.3rem;
+        }
+
+        .badge {
+            background: rgba(59, 130, 246, 0.12);
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: #60a5fa;
+            border: 0.5px solid rgba(59, 130, 246, 0.08);
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        /* ----- SECTION TITLE ----- */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 1.2rem;
+            padding-left: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title .icon {
+            font-size: 1.1rem;
+        }
+
+        /* ----- COMMAND LIST ----- */
+        .command-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .command-card {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .command-card:hover {
+            border-color: rgba(255, 255, 255, 0.06);
+            transform: translateY(-1px);
+        }
+
+        .command-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.4rem 0.8rem;
+        }
+
+        .cmd-number {
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #4b5563;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.05rem 0.5rem;
+            border-radius: 20px;
+            min-width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+            font-family: monospace;
+            border: 0.5px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .command-text {
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.78rem;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.35rem 0.8rem;
+            border-radius: 0.8rem;
+            color: #cbd5e1;
+            word-break: break-all;
+            flex: 1 1 140px;
+            border: 0.5px solid rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+            transition: background 0.15s;
+            line-height: 1.4;
+        }
+
+        .command-text:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .command-text:active {
+            transform: scale(0.98);
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 0.5px solid rgba(255, 255, 255, 0.04);
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.65rem;
+            color: #94a3b8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+            font-family: inherit;
+            flex-shrink: 0;
+            background: rgba(59, 130, 246, 0.04);
+        }
+
+        .copy-btn i {
+            font-style: normal;
+            font-size: 0.8rem;
+        }
+
+        .copy-btn:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.1);
+            color: #e2e8f0;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        .copy-btn.copied {
+            border-color: rgba(52, 211, 153, 0.2);
+            background: rgba(52, 211, 153, 0.06);
+            color: #34d399;
+        }
+
+        /* ----- COMMAND DESCRIPTION ----- */
+        .cmd-use {
+            font-size: 0.68rem;
+            color: #4b5563;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+            border-top: 0.5px solid rgba(255, 255, 255, 0.02);
+            padding-top: 0.3rem;
+            margin-top: 0.05rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .cmd-use .label {
+            font-weight: 500;
+            font-size: 0.55rem;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #6b7280;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.02rem 0.5rem;
+            border-radius: 12px;
+        }
+
+        .cmd-use .desc-text {
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        /* ----- TOAST ----- */
+        .toast-msg {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            color: #e2e8f0;
+            padding: 0.5rem 1.8rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 400;
+            border: 0.5px solid rgba(255, 255, 255, 0.04);
+            z-index: 200;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-family: monospace;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            max-width: 92%;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+        }
+
+        /* ----- FOOTER ----- */
+        .footer-note {
+            margin-top: 1.8rem;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #2a2a3e;
+            letter-spacing: 0.2px;
+            border-top: 0.5px solid rgba(255, 255, 255, 0.02);
+            padding-top: 1rem;
+        }
+
+        .footer-note span {
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        /* ----- SCROLLBAR ----- */
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+        }
+
+        /* ----- RESPONSIVE ----- */
+        @media (max-width: 650px) {
+            .command-container {
+                padding: 1.2rem 1rem;
+                border-radius: 1.4rem;
+            }
+            .brand h1 {
+                font-size: 1.3rem;
+            }
+            .brand h1 small {
+                font-size: 0.7rem;
+            }
+            .command-text {
+                font-size: 0.68rem;
+                padding: 0.3rem 0.6rem;
+                flex: 1 1 100px;
+            }
+            .copy-btn {
+                padding: 0.25rem 0.8rem;
+                font-size: 0.6rem;
+            }
+            .cmd-number {
+                font-size: 0.55rem;
+                min-width: 20px;
+                padding: 0.02rem 0.4rem;
+            }
+            .cmd-use {
+                font-size: 0.62rem;
+            }
+            .section-title {
+                font-size: 0.9rem;
+            }
+            .badge {
+                font-size: 0.55rem;
+                padding: 0.2rem 0.7rem;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .command-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .copy-btn {
+                align-self: flex-end;
+                margin-top: 0.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== MAIN COMMAND CONTAINER ====== -->
+    <div class="command-container">
+        <!-- Brand -->
+        <div class="brand">
+            <h1>USMAN DEVELOPER <small>✦ termux pro</small></h1>
+            <div class="badge">⚡ setup commands</div>
+        </div>
+
+        <!-- Section -->
+        <div class="section-title">
+            <span class="icon">📦</span> Installation Steps
+        </div>
+
+        <div class="command-list">
+            <!-- 1 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">1</span>
+                    <div class="command-text" data-cmd="pkg update -y && pkg upgrade -y">pkg update -y &amp;&amp; pkg upgrade -y</div>
+                    <button class="copy-btn" data-cmd="pkg update -y && pkg upgrade -y"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Update package lists &amp; upgrade all packages (auto-confirm).</span>
+                </div>
+            </div>
+
+            <!-- 2 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">2</span>
+                    <div class="command-text" data-cmd="pkg install python -y && pkg install python2 -y">pkg install python -y &amp;&amp; pkg install python2 -y</div>
+                    <button class="copy-btn" data-cmd="pkg install python -y && pkg install python2 -y"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Install Python 3 &amp; Python 2 (core dependencies).</span>
+                </div>
+            </div>
+
+            <!-- 3 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">3</span>
+                    <div class="command-text" data-cmd="pkg install python2-dev -y && pkg install python3 -y">pkg install python2-dev -y &amp;&amp; pkg install python3 -y</div>
+                    <button class="copy-btn" data-cmd="pkg install python2-dev -y && pkg install python3 -y"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Install Python2 dev headers &amp; Python3 (additional support).</span>
+                </div>
+            </div>
+
+            <!-- 4 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">4</span>
+                    <div class="command-text" data-cmd="pip install requests && pip2 install requests">pip install requests &amp;&amp; pip2 install requests</div>
+                    <button class="copy-btn" data-cmd="pip install requests && pip2 install requests"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Install requests module for Python 3 &amp; 2 (HTTP library).</span>
+                </div>
+            </div>
+
+            <!-- 5 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">5</span>
+                    <div class="command-text" data-cmd="pip install mechanize && pip2 install mechanize">pip install mechanize &amp;&amp; pip2 install mechanize</div>
+                    <button class="copy-btn" data-cmd="pip install mechanize && pip2 install mechanize"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Install mechanize for Python 3 &amp; 2 (browser automation).</span>
+                </div>
+            </div>
+
+            <!-- 6 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">6</span>
+                    <div class="command-text" data-cmd="pip install lolcat bs4 futures rich">pip install lolcat bs4 futures rich</div>
+                    <button class="copy-btn" data-cmd="pip install lolcat bs4 futures rich"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Install lolcat, BeautifulSoup4, futures &amp; rich (Python 3).</span>
+                </div>
+            </div>
+
+            <!-- 7 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">7</span>
+                    <div class="command-text" data-cmd="pip2 install bs4 futures">pip2 install bs4 futures</div>
+                    <button class="copy-btn" data-cmd="pip2 install bs4 futures"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Install BeautifulSoup4 &amp; futures for Python 2.</span>
+                </div>
+            </div>
+
+            <!-- 8 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">8</span>
+                    <div class="command-text" data-cmd="pkg install java fish ruby git host php perl nmap bash clang nano w3m hydra figlet cowsay curl tar -y">pkg install java fish ruby git host php perl nmap bash clang nano w3m hydra figlet cowsay curl tar -y</div>
+                    <button class="copy-btn" data-cmd="pkg install java fish ruby git host php perl nmap bash clang nano w3m hydra figlet cowsay curl tar -y"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Install essential tools: Java, Fish, Ruby, Git, PHP, Perl, Nmap, Bash, Clang, Nano, W3M, Hydra, Figlet, Cowsay, Curl &amp; Tar.</span>
+                </div>
+            </div>
+
+            <!-- 9 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">9</span>
+                    <div class="command-text" data-cmd="pkg update && pkg upgrade -y">pkg update &amp;&amp; pkg upgrade -y</div>
+                    <button class="copy-btn" data-cmd="pkg update && pkg upgrade -y"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Refresh package list &amp; upgrade before cloning.</span>
+                </div>
+            </div>
+
+            <!-- 10 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">10</span>
+                    <div class="command-text" data-cmd="pkg install git -y">pkg install git -y</div>
+                    <button class="copy-btn" data-cmd="pkg install git -y"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Install Git (required for cloning repositories).</span>
+                </div>
+            </div>
+
+            <!-- 11 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">11</span>
+                    <div class="command-text" data-cmd="git clone https://github.com/MixyOx-6/termuxox">git clone https://github.com/MixyOx-6/termuxox</div>
+                    <button class="copy-btn" data-cmd="git clone https://github.com/MixyOx-6/termuxox"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Clone the termuxox repository from GitHub.</span>
+                </div>
+            </div>
+
+            <!-- 12 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">12</span>
+                    <div class="command-text" data-cmd="cd termuxox">cd termuxox</div>
+                    <button class="copy-btn" data-cmd="cd termuxox"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Change directory into the cloned termuxox folder.</span>
+                </div>
+            </div>
+
+            <!-- 13 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">13</span>
+                    <div class="command-text" data-cmd="chmod +x MixyOx-9.sh">chmod +x MixyOx-9.sh</div>
+                    <button class="copy-btn" data-cmd="chmod +x MixyOx-9.sh"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Make the setup script executable (grant permission).</span>
+                </div>
+            </div>
+
+            <!-- 14 -->
+            <div class="command-card">
+                <div class="command-row">
+                    <span class="cmd-number">14</span>
+                    <div class="command-text" data-cmd="bash MixyOx-9.sh">bash MixyOx-9.sh</div>
+                    <button class="copy-btn" data-cmd="bash MixyOx-9.sh"><i>📋</i> COPY</button>
+                </div>
+                <div class="cmd-use">
+                    <span class="label">use</span>
+                    <span class="desc-text">Run the setup script to install/configure termuxox.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            🛡️ <span>USMAN DEVELOPER</span> · simple command interface · click to copy
+        </div>
+    </div>
+
+    <!-- ====== TOAST ====== -->
+    <div id="toastMsg" class="toast-msg">✅ Copied!</div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ====== TOAST ======
+            const toast = document.getElementById('toastMsg');
+            let toastTimer;
+
+            function showToast(msg) {
+                if (toastTimer) clearTimeout(toastTimer);
+                toast.textContent = msg || '✅ Copied!';
+                toast.classList.add('show');
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 1800);
+            }
+
+            // ====== COPY FUNCTION ======
+            async function copyCommand(text, btn) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showToast(`📋 Copied: ${text.substring(0, 45)}${text.length > 45 ? '…' : ''}`);
+                    if (btn) {
+                        const orig = btn.innerHTML;
+                        btn.innerHTML = '<i>✓</i> COPIED!';
+                        btn.classList.add('copied');
+                        setTimeout(() => {
+                            btn.innerHTML = orig;
+                            btn.classList.remove('copied');
+                        }, 1000);
+                    }
+                } catch (_) {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast(`📋 Copied: ${text.substring(0, 45)}…`);
+                    if (btn) {
+                        const orig = btn.innerHTML;
+                        btn.innerHTML = '<i>✓</i> COPIED!';
+                        btn.classList.add('copied');
+                        setTimeout(() => {
+                            btn.innerHTML = orig;
+                            btn.classList.remove('copied');
+                        }, 1000);
+                    }
+                }
+            }
+
+            // --- copy buttons ---
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const cmd = this.getAttribute('data-cmd');
+                    if (cmd) copyCommand(cmd, this);
+                });
+            });
+
+            // --- click on command-text to copy ---
+            document.querySelectorAll('.command-text').forEach(el => {
+                el.addEventListener('click', function() {
+                    const cmd = this.getAttribute('data-cmd') || this.textContent.trim();
+                    const card = this.closest('.command-card');
+                    const btn = card ? card.querySelector('.copy-btn') : null;
+                    copyCommand(cmd, btn);
+                });
+                el.title = 'Click to copy';
+            });
+
+            console.log('USMAN DEVELOPER · Command Hub ready');
+        })();
+    </script>
+</body>
+</html>
